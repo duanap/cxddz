@@ -4,7 +4,7 @@
 
 ## 项目边界
 
-本仓库只开发和维护**楚雄大地主**。三打一属于独立玩法，已使用单独仓库 [duanap/SanDaYi](https://github.com/duanap/SanDaYi) 管理，不在本仓库开发。
+本仓库只开发和维护**楚雄大地主**。另一玩法由 [duanap/SanDaYi](https://github.com/duanap/SanDaYi) 独立管理。本仓库不引入另一玩法的专属规则、代码、AI 或测试。
 
 ## 规则原则
 
@@ -12,18 +12,24 @@
 - 未确认的规则必须标记为待核实，不得自行推断。
 - 规则文档、规则引擎、AI 和测试用例必须保持一致。
 - 不套用其他地区的同名玩法规则，也不引用其他项目的规则实现。
-- 不引入三打一专属规则。
 
 ## 文档
 
-- [楚雄大地主规则](docs/game-rules/大地主.md)
+- [规则文档](docs/game-rules/大地主.md)
+- [文档导航](docs/README.md)
+- [架构设计](docs/architecture.md)
+- [开发指南](docs/development.md)
+- [测试策略](docs/testing.md)
+- [更新日志](CHANGELOG.md)
+- [贡献指南](CONTRIBUTING.md)
+- [安全政策](SECURITY.md)
 
 ## 开发约定
 
 - `main` 是本项目主开发分支。
-- 本仓库的规则、实现、测试、CI、版本及发布独立维护。
-- 不从 SanDaYi 仓库合并三打一玩法代码或规则。
+- 本仓库独立维护规则、实现、测试、CI、版本及发布。
+- Agent 执行约束见 [AGENTS.md](AGENTS.md)。
 
 ## 当前状态
 
-仓库初始化及规则文档框架已建立，游戏引擎和客户端尚未开始实现。
+工程文档与协作规范已初始化。游戏规则仍在核对阶段；技术栈、规则引擎和客户端尚未开始实现。
