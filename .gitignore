@@ -1,0 +1,29 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+ dist/
+build/
+out/
+coverage/
+
+# Logs and runtime data
+*.log
+logs/
+*.pid
+*.seed
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
