@@ -1,0 +1,26 @@
+name: 规则核对 / 补充
+description: 提出本项目玩法规则的核对、澄清或补充
+title: "[规则] "
+labels: ["rules"]
+body:
+  - type: textarea
+    id: rule
+    attributes:
+      label: 涉及的规则
+      description: 描述具体规则及所在阶段。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 实际玩法依据
+      description: 提供实际对局例子、牌型或明确说明。
+    validations:
+      required: true
+  - type: textarea
+    id: edge
+    attributes:
+      label: 边界情况
+      description: 有哪些容易产生歧义的情况？
+    validations:
+      required: false
