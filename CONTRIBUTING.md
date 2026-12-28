@@ -2,7 +2,7 @@
 
 ## 基本原则
 
-本仓库只维护「楚雄大地主」。请先阅读 README.md、AGENTS.md 和 [规则文档](game-rules/大地主.md)。
+本仓库只维护「楚雄大地主」。请先阅读 README.md、AGENTS.md 和 [规则文档](docs/game-rules/大地主.md)。
 
 ## 提交前要求
 
