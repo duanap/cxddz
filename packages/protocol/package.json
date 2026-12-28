@@ -1,0 +1,6 @@
+{
+  "name": "@cxddz/protocol",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts"
+}

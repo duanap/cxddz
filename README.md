@@ -4,18 +4,22 @@
 
 [规则说明](docs/game-rules/大地主.md) · [测试策略](docs/testing.md) · [更新日志](CHANGELOG.md)
 
-## 技术与开发计划
+## 本地开桌
 
-D08–D10 已完成离线对局、基础 AI、标准 AI 和回放。下一阶段为 D11，联机服务和网页客户端尚未实现。
+D11–D14 已完成四人和五人联机、恢复、网页牌桌及复盘。当前为本地验收版本，尚未部署。
 
-使用 Node.js 24 和 pnpm 11.25.0，在仓库根目录运行严格类型检查、原有样例和规则测试。
+使用 Node.js 24 和 pnpm 11.25.0，在仓库根目录安装依赖、检查并构建网页，然后启动服务。
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm run check
+pnpm run build
+pnpm start
 ```
 
-6 项 Node.js 样例和 58 项 Vitest 测试通过。四人和五人各完成 5,000 局轮换对照，未发现非法动作、卡局、丢牌、重复结算、积分不守恒或回放分歧。 详见[实测报告](docs/testing.md)和[模拟命令](docs/development.md)。
+打开 [本地牌桌](http://127.0.0.1:3811)，输入昵称、人数和底分建房。复制邀请链接给另一浏览器会话，或由房主补入 AI。真人准备后由房主开局。默认只监听本机，独立游客请用不同浏览器配置文件。
+
+6 项 Node.js 样例和 62 项 Vitest 测试通过。四人和五人各完成 5,000 局轮换对照，未发现非法动作、卡局、丢牌、重复结算、积分不守恒或回放分歧。详见[实测报告](docs/testing.md)和[模拟命令](docs/development.md)。
 
 | 范围 | 方案与进度 |
 | --- | --- |
@@ -23,6 +27,7 @@ pnpm run check
 | 对局服务 | Node.js LTS、Fastify、WebSocket、SQLite，服务端统一裁定和结算 |
 | 首批 D01–D07 | 52 张牌的离线规则、甩牌罚小、拉闸与结算 |
 | 第二批 D08–D10 | 已完成自动对局、回放和策略轮换验证 |
+| 第三批 D11–D14 | 游客房、断线保座、单排横屏滑选、上一墩、战绩与罚小复盘 |
 
 [技术架构与选型](docs/architecture.md) · [完整 16 阶段路线图](docs/roadmap.md) · [验收计划](docs/testing.md)
 

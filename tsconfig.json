@@ -6,8 +6,17 @@
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
-    "types": ["node"],
+    "types": [
+      "node",
+      "vite/client"
+    ],
     "noUnusedLocals": true
   },
-  "include": ["packages/**/*.ts", "tests/unit/**/*.ts"]
+  "include": [
+    "packages/**/*.ts",
+    "tests/unit/**/*.ts",
+    "apps/**/*.ts",
+    "apps/**/*.vue",
+    "tests/browser/**/*.ts"
+  ]
 }

@@ -11,3 +11,5 @@ main:
           script: pnpm run check
         - name: 大地主同种子座位轮换与逐局回放
           script: node packages/replay/benchmark.ts 5000
+        - name: 大地主网页构建与多人回归
+          script: pnpm run build && pnpm exec playwright install --with-deps chromium && pnpm run browser

@@ -32,7 +32,13 @@ export type Intent =
 type Input = { seat: number; version: number; intent: Intent }
 type Play = { seat: number; cards: Hand }
 type Result = Parameters<typeof settle>[0]
-type Config = { n: 4 | 5; seed: number; last?: number; base?: number }
+type Config = {
+  n: 4 | 5
+  seed: number
+  samples?: number[]
+  last?: number
+  base?: number
+}
 export class Game {
   #config: Config
   #auction: Auction
@@ -73,7 +79,8 @@ export class Game {
       '开局参数错误',
     )
     this.#config = { ...config }
-    const rng = seeded(seed)
+    let cursor = 0
+    const rng = config.samples ? () => config.samples![cursor++] : seeded(seed)
     const { hands, bottom } = deal(n, rng)
     this.#hands = hands
     this.#bottom = bottom
@@ -94,7 +101,12 @@ export class Game {
   }
   next(seed: number) {
     ensure(this.#end, '尚未结算')
-    return new Game({ ...this.#config, last: this.#auction.leader, seed })
+    return new Game({
+      ...this.#config,
+      last: this.#auction.leader,
+      samples: undefined,
+      seed,
+    })
   }
   seat(id = this.#turn) {
     ensure(Number.isInteger(id) && !!this.#hands[id], '座位错误')
