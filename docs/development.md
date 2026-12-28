@@ -1,6 +1,24 @@
 # 开发指南
 
-已确定[技术方案](architecture.md)，工程尚未初始化。首批按[路线图](roadmap.md)的 D01–D07 推进。当前仅有[局部规则样例](testing.md)，尚无应用安装、启动或部署命令。
+D01–D07 已通过本地离线检查。完整对局状态机从 D08 开始，联机服务和网页客户端尚未实现。
+
+## 安装与验收
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run check
+```
+
+在 Debian GNU/Linux 13 上使用 Node.js 24.24.0、pnpm 11.25.0、TypeScript 5.9.3、Vitest 4.0.18 和 fast-check 4.3.0 验证。检查依次执行类型检查、Node.js 样例与 Vitest。首批无需环境变量或数据库。
+
+另在临时目录验证 Vite 7.3.8 最小页面构建和 better-sqlite3 12.6.2 内存查询（SQLite 3.51.2）。未接入应用运行环境，部署前仍需验证目标平台。
+
+## 离线调用顺序
+
+- `packages/cards` 用 0–51 标识实体牌。向 `deal` 注入 `seeded` 可复现发牌。
+- `packages/rules` 的 `auction`、`bid`、`declare`、`choose`、`bury` 推进开局。对外仅使用对应座位的 `view`。
+- 先用 `adjudicate` 处理首家出牌。若已结束，直接结算。否则按返回的实际牌组执行 `lead`、`follow` 和 `winner`。
+- `collect` 累计墩分，`outcome` 返回阶段或结果。调用方须保存挑战决定，拉闸时向 `settle` 传入底牌。
 
 ## 开发前
 

@@ -1,0 +1,11 @@
+main:
+  push:
+    - runner:
+        cpus: 2
+      docker:
+        image: node:24.24.0-bookworm
+      stages:
+        - name: 大地主锁定依赖安装
+          script: npm install --global pnpm@11.25.0 && pnpm install --frozen-lockfile
+        - name: 大地主严格类型与离线规则
+          script: pnpm run check

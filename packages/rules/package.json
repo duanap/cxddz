@@ -1,0 +1,6 @@
+{
+  "name": "@cxddz/rules",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts"
+}
