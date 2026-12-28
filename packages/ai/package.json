@@ -1,0 +1,6 @@
+{
+  "name": "@cxddz/ai",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts"
+}

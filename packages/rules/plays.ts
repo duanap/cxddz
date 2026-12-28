@@ -184,3 +184,22 @@ export function winner(
   }
   return index
 }
+
+// 复用匹配路径选出 必跟组合，之后才按手牌顺序补牌。
+export function suggest(l: Lead, hand: Hand) {
+  const lane = hand.filter((c) => group(c, l.t) === l.lane)
+  const available = pairs(lane)
+  const rest = match(
+    available,
+    l.t,
+    l.chains.map((r) => r.keys.length),
+  ).rest
+  const keys = [...remove(available, rest), ...rest].slice(
+    0,
+    pairs(l.cards).length,
+  )
+  return [...new Set([...keys.flatMap(expand), ...lane, ...hand])].slice(
+    0,
+    l.cards.length,
+  )
+}

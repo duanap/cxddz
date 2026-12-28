@@ -9,3 +9,5 @@ main:
           script: npm install --global pnpm@11.25.0 && pnpm install --frozen-lockfile
         - name: 大地主严格类型与离线规则
           script: pnpm run check
+        - name: 大地主同种子座位轮换与逐局回放
+          script: node packages/replay/benchmark.ts 5000

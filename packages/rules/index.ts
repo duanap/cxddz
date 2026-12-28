@@ -94,6 +94,6 @@ export function adjudicate(
   )
   const score = { ...s, adjustments: s.adjustments + result.delta }
   return result.stop
-    ? { score, ended: true, play: [], result: '普通胜利' as const }
-    : { score, ended: false, play: result.play }
+    ? { score, ended: true as const, play: [], result: '普通胜利' as const }
+    : { score, ended: false as const, play: result.play }
 }
