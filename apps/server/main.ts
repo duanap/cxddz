@@ -21,6 +21,21 @@ const store = tables(
 )
 const { db } = store
 const ws = new WebSocketServer({ noServer: true, maxPayload: 4096 })
+let draining = false
+process.on('SIGUSR2', () => {
+  draining = true
+})
+server.get('/health', (_, reply) => {
+  const ready = !draining && db.open && !!db.prepare('select 1').get()
+  return reply
+    .code(ready ? 200 : 503)
+    .send({
+      ready,
+      draining,
+      active: [...store.active.values()].filter((r) => r.game && !r.finished)
+        .length,
+    })
+})
 const links = new Map<WebSocket, { code: string; id: string }>()
 const timers = new Map<string, NodeJS.Timeout>()
 function send(w: WebSocket, data: unknown) {
@@ -87,6 +102,8 @@ server.post('/enter', (q, r) => {
     .safeParse(q.body)
   if (!parsed.success)
     return r.code(400).send({ error: '检查昵称、六位房号和底分' })
+  if (draining && !parsed.data.code)
+    return r.code(503).send({ error: '正在排空，暂不建房' })
   let player = identity(q.headers.cookie)
   const { name, code, n, base } = parsed.data
   if (!player) {
@@ -107,11 +124,9 @@ server.post('/enter', (q, r) => {
     publish(room)
     return { room }
   } catch (e) {
-    return r
-      .code(409)
-      .send({
-        error: e instanceof Error && !('code' in e) ? e.message : '入座失败',
-      })
+    return r.code(409).send({
+      error: e instanceof Error && !('code' in e) ? e.message : '入座失败',
+    })
   }
 })
 server.get('/records', (q) => {
@@ -151,7 +166,11 @@ server.server.on('upgrade', (q, s, h) => {
     w.on('message', (buf) => {
       if (!links.has(w)) return
       try {
-        const p = command.parse(JSON.parse(buf.toString()))
+        const raw = JSON.parse(buf.toString())
+        if (raw?.protocol !== 1) throw Error('协议版本已变更，请刷新页面')
+        const p = command.parse(raw)
+        if (draining && p.action.type === 'begin')
+          throw Error('正在排空，不能开始下一局')
         if (p.room !== code) throw Error('房号不符')
         const before = store.active.get(code)?.rev
         const rev = store.execute(id, p)
@@ -173,7 +192,20 @@ server.server.on('upgrade', (q, s, h) => {
     })
   })
 })
-await server.register(assets, { root: resolve('apps/web/dist') })
+await server.register(assets, {
+  root: resolve('apps/web/dist'),
+  cacheControl: false,
+})
+server.addHook('onSend', async (q, r, data) => {
+  r.header(
+    'cache-control',
+    r.statusCode === 200 && /^\/assets\/[\w-]+-[\w-]{8}\.(js|css)$/.test(q.url)
+      ? 'public, max-age=31536000, immutable'
+      : 'no-store',
+  )
+  return data
+})
+ws.on('headers', (headers) => headers.push('Cache-Control: no-store'))
 await server.listen({
   host: '127.0.0.1',
   port: Number(process.env.PORT ?? 3811),

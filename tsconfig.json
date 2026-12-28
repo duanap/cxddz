@@ -17,6 +17,7 @@
     "tests/unit/**/*.ts",
     "apps/**/*.ts",
     "apps/**/*.vue",
-    "tests/browser/**/*.ts"
+    "tests/browser/**/*.ts",
+    "tools/**/*.ts"
   ]
 }

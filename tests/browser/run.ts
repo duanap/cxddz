@@ -32,6 +32,7 @@ const sizes = [
   [1366, 768],
   [1920, 1080],
 ]
+const taps: number[] = []
 const errors: string[] = []
 const button = (p: Page, name: string) =>
   p.getByRole('button', { name, exact: true })
@@ -65,8 +66,10 @@ async function checkHand(p: Page, n: number) {
     assert.equal(await p.locator('.up').count(), n)
     await button(p, '反选').click()
     assert.equal(await p.locator('.up').count(), 0)
+    const t = performance.now()
     await p.touchscreen.tap(a.x, a.y)
     assert.equal(await p.locator('.up').count(), 1)
+    taps.push(performance.now() - t)
     await button(p, '清空').click()
   }
   console.log('单排通过', n)
@@ -116,8 +119,12 @@ try {
       await once(server, 'exit')
       server = launch()
       await delay(2100)
+      const start = performance.now()
       await p.reload()
       await button(p, '继续').waitFor()
+      const elapsed = performance.now() - start
+      console.log('刷新恢复毫秒', elapsed)
+      assert(elapsed < 3000)
       const tab = await p.context().newPage()
       await tab.goto(p.url())
       await button(tab, '继续').waitFor()
@@ -142,6 +149,8 @@ try {
     await q.close()
     console.log(seats, '人局邀请至下一局通过')
   }
+  console.log('触控反馈毫秒', taps.length, Math.max(...taps))
+  assert(Math.max(...taps) < 100)
   assert.deepEqual(errors, [])
 } finally {
   server.kill()

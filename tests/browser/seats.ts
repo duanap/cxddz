@@ -13,7 +13,11 @@ async function until(test: () => boolean) {
   }
   throw Error('座位同步超时')
 }
-export async function seats(origin: string, n: 4 | 5) {
+export async function seats(
+  origin: string,
+  n: 4 | 5,
+  onStart?: () => Promise<void>,
+) {
   const peers: WebSocket[] = [],
     cookies: string[] = [],
     states: Snapshot[] = [],
@@ -75,6 +79,7 @@ export async function seats(origin: string, n: 4 | 5) {
     }
     for (let i = 0; i < n; i++) await perform(i, { type: 'ready' })
     await perform(0, { type: 'begin' })
+    await onStart?.()
     assert.equal(
       new Set(states.flatMap((x) => x.view!.hand)).size,
       n === 4 ? 48 : 50,

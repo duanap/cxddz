@@ -89,13 +89,28 @@ export function tables(path: string, turnMs = 30000, botMs = 650) {
  CREATE TABLE IF NOT EXISTS receipts(player text,op text primary key,packet text,rev integer);
  CREATE TABLE IF NOT EXISTS settlements(code text,round integer,review text,primary key(code,round));
  CREATE TABLE IF NOT EXISTS scores(code text,round integer,seat integer,player text,amount integer,primary key(code,round,seat));`)
+  // 每个事务使用独立房间副本。缓存只跟随该副本，不向另一个版本复用可变裁判。
+  const judges = new WeakMap<Room, Game>()
+  function judge(room: Room) {
+    let game = judges.get(room)
+    if (!game) {
+      game = replay(room.game!)
+      judges.set(room, game)
+    }
+    return game
+  }
+  db.transaction(() => {
+    db.exec(
+      'CREATE INDEX IF NOT EXISTS scores_player ON scores(player); INSERT OR IGNORE INTO migrations VALUES(2)',
+    )
+  })()
   const active = new Map<string, Room>()
   for (const { state } of db.prepare('select state from rooms').all() as {
     state: string
   }[]) {
     const r: Room = JSON.parse(state)
     if (!r.closed) {
-      if (r.game) replay(r.game)
+      if (r.game) judge(r)
       active.set(r.code, r)
     }
   }
@@ -136,7 +151,7 @@ export function tables(path: string, turnMs = 30000, botMs = 650) {
         JSON.stringify(a),
       )
     if (r.finished) {
-      const g = replay(r.game),
+      const g = judge(r),
         result = g.result!
       const review = {
         round: r.round,
@@ -204,6 +219,7 @@ export function tables(path: string, turnMs = 30000, botMs = 650) {
   }
   function move(r: Room, g: Game, seat: number, intent: Intent) {
     g.act({ seat, version: g.seat().version, intent })
+    judges.set(r, g)
     r.game = g.save()
     r.finished = !!g.result
     r.deadline = r.finished ? 0 : Date.now() + turnMs
@@ -338,7 +354,7 @@ export function tables(path: string, turnMs = 30000, botMs = 650) {
     if (!r) return null
     const self = locate(r, id)
     if (self < 0) return null
-    const g = r.game ? replay(r.game) : null,
+    const g = r.game ? judge(r) : null,
       steps = g ? publicSteps(g) : []
     let sum = 0
     const log = steps.map((s) => {
@@ -374,7 +390,7 @@ export function tables(path: string, turnMs = 30000, botMs = 650) {
   }
   function delay(r: Room) {
     if (!r.game || r.hold !== null || r.finished) return null
-    const m = r.members[replay(r.game).seat().turn]!
+    const m = r.members[judge(r).seat().turn]!
     return m.auto ? botMs : Math.max(0, r.deadline - Date.now())
   }
   return { db, active, enter, execute, tick, project, delay }

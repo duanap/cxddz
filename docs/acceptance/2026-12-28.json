@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-28",
+  "node": "24.24.0",
+  "browser": "143.0.7499.0",
+  "shards": [
+    {
+      "part": "0",
+      "sha256": "a43134749e1eb256e80d4340501582256860b5b65ff6978fafac46ef28d968a1",
+      "result": [
+        {
+          "n": 4,
+          "played": 25000,
+          "victories": 22288,
+          "net": [
+            12780,
+            12425,
+            12515,
+            12283
+          ],
+          "samples": 321387,
+          "p95": 0.09651600000142935,
+          "max": 16.354206000000033
+        },
+        {
+          "n": 5,
+          "played": 25000,
+          "victories": 22303,
+          "net": [
+            11547,
+            11661,
+            11613,
+            11602,
+            11717
+          ],
+          "samples": 279948,
+          "p95": 0.08650099999795202,
+          "max": 64.0951170000044
+        }
+      ]
+    },
+    {
+      "part": "1",
+      "sha256": "c50ffac8c3e1eba5aa4520e37b1c32baae0971a8578a9df61e1ea5cc627b3bc6",
+      "result": [
+        {
+          "n": 4,
+          "played": 25000,
+          "victories": 22286,
+          "net": [
+            12523,
+            12403,
+            12401,
+            12827
+          ],
+          "samples": 321591,
+          "p95": 0.09538500000053318,
+          "max": 18.100335999999515
+        },
+        {
+          "n": 5,
+          "played": 25000,
+          "victories": 22163,
+          "net": [
+            11479,
+            11234,
+            11634,
+            11611,
+            11441
+          ],
+          "samples": 280024,
+          "p95": 0.0853789999964647,
+          "max": 19.94234100000176
+        }
+      ]
+    }
+  ],
+  "pressure": [
+    {
+      "rooms": 10,
+      "frames": 576,
+      "bytes": 1015431,
+      "actions": 122,
+      "ack50": 2.2988159999995332,
+      "ack95": 10.570997999999918,
+      "ack99": 21.870904000000337,
+      "elapsedMs": 6485.211547999999,
+      "cpuPct": 32.01765346012854,
+      "peakMiB": 115.91796875,
+      "loopSamples": 988,
+      "loop95": 8.142847,
+      "loop99": 20.496383,
+      "loopMax": 51.642367
+    },
+    {
+      "rooms": 30,
+      "frames": 1615,
+      "bytes": 2700700,
+      "actions": 345,
+      "ack50": 1.8863220000002912,
+      "ack95": 8.929313999999067,
+      "ack99": 55.947989000000234,
+      "elapsedMs": 6127.920596,
+      "cpuPct": 52.73752104139471,
+      "peakMiB": 160.5390625,
+      "loopSamples": 977,
+      "loop95": 9.248767,
+      "loop99": 20.185087,
+      "loopMax": 65.634303
+    },
+    {
+      "rooms": 50,
+      "frames": 2890,
+      "bytes": 5073677,
+      "actions": 619,
+      "ack50": 3.54175700000269,
+      "ack95": 24.522038000000975,
+      "ack99": 61.842687000000296,
+      "elapsedMs": 7025.122969999999,
+      "cpuPct": 80.96057889426531,
+      "peakMiB": 176.23046875,
+      "loopSamples": 897,
+      "loop95": 14.041087,
+      "loop99": 39.714815,
+      "loopMax": 163.184639
+    }
+  ],
+  "games": 100000,
+  "assets": {
+    "apps/web/dist/assets/index-D_W2G4rt.css": "e11ba97be6ced02746d3e86fcc3cb2b1a989bd511a78126185bd16bf96550230",
+    "apps/web/dist/assets/index-DvghfcU0.js": "118417ea850dd52acb9e79451d60ae64a198d28fcbfffc4e2d0312f02addcf49",
+    "apps/web/dist/index.html": "6b3b65ee90a87834d5e413b6bcbcff3bcde79f052b681fb759bcdfb2fdf55b59"
+  },
+  "databaseCopies": {
+    "v1.sqlite": "839deb290117623622dc8342ddc442b4624107b17c4638e47d5c16fca7a7acb2",
+    "after.sqlite": "1ae13420a06f45a66c41c4f79a8e655a9672d2410f2d424db5276512ebff6bf6"
+  },
+  "interaction": {
+    "tapCount": 32,
+    "tapMaxMs": 48.34,
+    "reloadMs": 120.64
+  }
+}
