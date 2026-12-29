@@ -114,6 +114,21 @@ try {
         .click({ position: { x: 6, y: 35 } })
     await button(p, '埋回 ' + k + '/' + k).click()
     await checkHand(p, seats === 4 ? 12 : 10)
+    await p.setViewportSize({ width: 568, height: 320 })
+    await p
+      .locator('[data-card]')
+      .first()
+      .click({ position: { x: 5, y: 24 } })
+    await button(p, '出牌 1').click()
+    await p.locator('.me .pile').waitFor()
+    assert.ok(
+      await p.locator('.station.me').evaluate((el) => {
+        const box = el.getBoundingClientRect(),
+          table = el.parentElement!.getBoundingClientRect()
+        return box.bottom <= table.bottom && box.top >= table.top
+      }),
+    )
+    await p.setViewportSize({ width: 920, height: 419 })
     await button(p, '暂停').click()
     await button(p, '继续').waitFor()
     if (seats === 4) {

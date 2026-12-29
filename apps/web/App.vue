@@ -496,6 +496,7 @@ async function invite() {
       <div
         :style="{ '--num': hand.length }"
         class="hand"
+        :class="{ dense: hand.length > 12 }"
         @pointermove="drag"
         @pointerup="start = -1"
         @pointercancel="start = -1"

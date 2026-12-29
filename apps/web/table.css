@@ -612,3 +612,73 @@ aside {
     text-overflow: ellipsis;
   }
 }
+/* 出牌后的牌组向桌心展开，姓名牌保持在桌边。 */
+@media (orientation: landscape) {
+  .felt {
+    container-type: size;
+  }
+  .station {
+    width: max-content;
+    white-space: nowrap;
+  }
+  .station.west {
+    left: 2%;
+    translate: 0 -50%;
+  }
+  .station.east {
+    left: 98%;
+    translate: -100% -50%;
+  }
+  .station:is(.north, .nw, .ne):has(.pile) {
+    top: 5%;
+    translate: -50% 0;
+  }
+  .station.me:has(.pile) {
+    top: 95%;
+    translate: -50% -100%;
+  }
+  .pile {
+    gap: 2px;
+  }
+  .pile span {
+    flex-shrink: 0;
+  }
+  .slots {
+    gap: 0.45em;
+  }
+  .hand button {
+    overflow: hidden;
+  }
+  .hand span {
+    left: 50%;
+    translate: -50% 0;
+  }
+  .hand.dense button:not(:last-child) span {
+    display: none;
+  }
+  .controls .primary {
+    min-width: 6em;
+  }
+}
+@container (height < 205px) {
+  .station:is(.north, .nw, .ne, .me):has(.pile) {
+    flex-direction: row;
+    gap: 4px;
+  }
+  .station.ne:has(.pile) {
+    flex-direction: row-reverse;
+  }
+  .station:has(.pile) {
+    max-width: 29vw;
+  }
+  .station:is(.east, .west):has(.pile) {
+    max-width: 26vw;
+  }
+  .identity {
+    flex-shrink: 0;
+  }
+  .pile span {
+    font-size: 13px;
+    width: 1.55em;
+  }
+}
