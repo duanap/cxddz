@@ -2,13 +2,8 @@
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDesk, type Review } from './store.ts'
-import {
-  rank,
-  suit,
-  power,
-  group,
-  type Trump,
-} from '../../packages/cards/index.ts'
+import { rank, suit, group, type Trump } from '../../packages/cards/index.ts'
+import { arrange, place } from './arrange.ts'
 import rules from '../../docs/game-rules/大地主.md?raw'
 const chapters = rules
   .split(/^## /m)
@@ -45,14 +40,37 @@ const s = computed(() => desk.state),
   host = computed(() => s.value?.owner === s.value?.self)
 const pick = ref<number[]>([]),
   pair = ref(false),
-  hand = computed(() => {
-    const t = v.value?.trump ?? null
-    const weight = (c: number) =>
-      (group(c, t) === '主' ? 100 : 'SHCD'.indexOf(suit(c)) * 10) + power(c, t)
-    return (v.value?.hand ?? [])
-      .slice()
-      .sort((a, b) => weight(b) - weight(a) || a - b)
-  })
+  hand = computed(() => arrange(v.value?.hand ?? [], v.value?.trump ?? null))
+const choice = ref<Trump | undefined>()
+watch(
+  () => v.value?.phase,
+  () => {
+    choice.value = undefined
+  },
+)
+const seats = computed(
+  () =>
+    s.value?.players.map((player, i) => {
+      const table = s.value!,
+        game = v.value,
+        log = table.log.filter((e) => e.seat === i)
+      return {
+        player,
+        i,
+        position: place(i, table.self, table.players.length),
+        cards: game?.trick.find((e) => e.seat === i)?.cards ?? [],
+        count:
+          (game?.n === 4 ? 12 : 10) -
+          log.reduce((a, e) => a + e.cards.length, 0) +
+          (game?.phase === 'bury' && game.dealer === i
+            ? game.n === 4
+              ? 4
+              : 2
+            : 0),
+        bid: game?.phase === 'bid' ? log.at(-1)?.action : '',
+      }
+    }) ?? [],
+)
 const glyph = (c: number) => (c >= 48 ? '★' : '♠♥♣♦'['SHCD'.indexOf(suit(c))])
 const label = (c: number) =>
   c >= 48 ? (c >= 50 ? '大' : '小') : ['10', 'J', 'Q', 'K', 'A', '2'][rank(c)]
@@ -141,6 +159,7 @@ watch(
   () => v.value?.version,
   async () => {
     await nextTick()
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     document.querySelector('.center')?.animate(
       [
         { opacity: 0.6, transform: 'translateY(-4px)' },
@@ -239,12 +258,16 @@ async function invite() {
       <article v-if="!s">
         <label>昵称 <input v-model.trim="name" maxlength="12" /></label>
         <div>
-          <button v-for="k in [4, 5]" :class="{ gold: n === k }" @click="n = k">
+          <button
+            v-for="k in [4, 5]"
+            :class="{ primary: n === k }"
+            @click="n = k"
+          >
             {{ k }} 人桌
           </button>
           底分 <input type="number" v-model.number="base" min="1" max="100" />
         </div>
-        <button class="gold wide" @click="join(true)">创建房间</button>
+        <button class="primary wide" @click="join(true)">创建房间</button>
         <div>
           <input placeholder="六位房号" v-model="code" maxlength="6" /><button
             @click="join()"
@@ -255,58 +278,80 @@ async function invite() {
       </article>
       <RouterLink v-else :to="'/room/' + s.code">回到房间</RouterLink>
     </section>
-    <section v-else-if="!v" class="scroll">
+    <section v-else-if="!v" class="lobby">
       <h2>等候入座　<button @click="invite">复制邀请</button></h2>
-      <div class="seat" v-for="(m, i) in s.players">
-        <b
-          >{{ i + 1 }}　{{ m?.name || '空位' }}
-          {{ i === s.owner ? '· 房主' : '' }}
-          {{ i === s.self ? '· 我' : '' }}</b
+      <div class="waiting">
+        <div
+          class="seat"
+          v-for="{ player: m, i, position } in seats"
+          :key="i"
+          :class="position"
         >
-        <span v-if="m"
-          >{{ m.bot ? 'AI' : m.online ? '在线' : '离线' }}
-          {{ m.ready ? '已准备' : '未准备' }}</span
+          <i class="disc">{{ m?.name.slice(0, 1) || '＋' }}</i>
+          <b
+            >{{ i + 1 }}　{{ m?.name || '空位' }}
+            {{ i === s.owner ? '· 房主' : '' }}
+            {{ i === s.self ? '· 我' : '' }}</b
+          >
+          <span v-if="m"
+            >{{ m.bot ? 'AI' : m.online ? '在线' : '离线' }}
+            {{ m.ready ? '已准备' : '未准备' }}</span
+          >
+          <div v-if="host && m && i !== s.self">
+            <button
+              v-if="!m.bot"
+              @click="send({ type: 'transfer', target: i })"
+            >
+              移交</button
+            ><button @click="send({ type: 'remove', target: i })">移出</button>
+          </div>
+        </div>
+        <strong class="middle"
+          >{{ s.players.length }} 人桌 · 已准备
+          {{ s.players.filter((p) => p?.ready).length }} /
+          {{ s.players.length }}</strong
         >
-        <div v-if="host && m && i !== s.self">
-          <button v-if="!m.bot" @click="send({ type: 'transfer', target: i })">
-            移交</button
-          ><button @click="send({ type: 'remove', target: i })">移出</button>
+      </div>
+      <footer>
+        <button class="primary" @click="send({ type: 'ready' })">
+          {{ s.players[s.self]?.ready ? '取消准备' : '准备' }}
+        </button>
+        <template v-if="host"
+          ><button @click="send({ type: 'fill' })">AI 补位</button
+          ><button @click="send({ type: 'begin' })">开始对局</button
+          ><button @click="send({ type: 'close' })">解散</button></template
+        ><button v-else @click="send({ type: 'leave' })">离开</button>
+      </footer>
+    </section>
+    <section v-else-if="s.result" class="scroll ledger">
+      <div>
+        <h2>{{ s.result.reason }} · 庄家 {{ s.result.total }} 分</h2>
+        <p>
+          叫分 {{ v.price }}　小关 {{ v.price / 2 }}　实收
+          {{ v.score.captured }}　罚小 {{ v.score.adjustments }}　拉闸底牌分
+          {{ s.result.bottomPoints }}
+        </p>
+      </div>
+      <div>
+        <div class="seat" v-for="(m, i) in s.players">
+          {{ m?.name }} {{ i === v.dealer ? '庄家' : '' }}
+          <b
+            >{{ s.result.changes[i] > 0 ? '+' : ''
+            }}{{ s.result.changes[i] }}</b
+          >
         </div>
       </div>
-      <button class="gold" @click="send({ type: 'ready' })">
-        {{ s.players[s.self]?.ready ? '取消准备' : '准备' }}
-      </button>
-      <template v-if="host"
-        ><button @click="send({ type: 'fill' })">AI 补位</button
-        ><button @click="send({ type: 'begin' })">开始对局</button
-        ><button @click="send({ type: 'close' })">解散</button></template
-      ><button v-else @click="send({ type: 'leave' })">离开</button>
-    </section>
-    <section v-else-if="s.result" class="scroll">
-      <h2>{{ s.result.reason }} · 庄家 {{ s.result.total }} 分</h2>
-      <p>
-        叫分 {{ v.price }}　实收 {{ v.score.captured }}　罚小
-        {{ v.score.adjustments }}　拉闸底牌分 {{ s.result.bottomPoints }}
-      </p>
-      <div class="seat" v-for="(m, i) in s.players">
-        {{ m?.name }} {{ i === v.dealer ? '庄家' : '' }}
-        <b>{{ s.result.changes[i] > 0 ? '+' : '' }}{{ s.result.changes[i] }}</b>
-      </div>
-      <button class="gold" v-if="host" @click="send({ type: 'next' })">
-        下一局</button
-      ><span v-else>等待房主再开局</span>
-      <RouterLink to="/history">查看复盘</RouterLink>
+      <footer>
+        <button class="primary" v-if="host" @click="send({ type: 'next' })">
+          下一局</button
+        ><span v-else>等待房主再开局</span>
+        <RouterLink to="/history">查看复盘</RouterLink>
+      </footer>
     </section>
     <section v-else class="board">
-      <div class="people">
-        <div v-for="(m, i) in s.players" :class="{ turn: i === v.turn }">
-          {{ i + 1 }} · {{ i === v.dealer && v.phase !== 'bid' ? '庄 ' : ''
-          }}{{ m?.name }}{{ i === s.self ? ' · 我' : ''
-          }}<small>{{ m?.auto ? ' 托管' : m?.online ? '' : ' 离线' }}</small>
-        </div>
-      </div>
       <div class="tools">
-        叫 {{ v.price }} · 主 {{ symbol(v.trump) }} · 吃
+        叫 {{ v.price }} · 主
+        {{ ['bid', 'trump'].includes(v.phase) ? '待定' : symbol(v.trump) }} · 吃
         {{ v.score.captured + v.score.adjustments
         }}<span v-if="v.score.adjustments">含罚 {{ v.score.adjustments }}</span
         >　<b>{{ s.hold !== null ? '暂停' : seconds + 's' }}</b
@@ -317,31 +362,64 @@ async function invite() {
           {{ s.hold !== null ? '继续' : '暂停' }}
         </button>
       </div>
-      <div class="center">
-        <div v-for="p in v.trick">
-          {{ s.players[p.seat]?.name }} <b>{{ show(p.cards) }}</b>
-        </div>
-        <span v-if="!v.trick.length"
-          >{{
-            s.log.length
-              ? s.players[s.log.at(-1)!.seat]?.name + ' ' + s.log.at(-1)?.action
-              : ''
-          }}　{{ s.players[v.turn]?.name }} ·
-          {{
-            {
-              bid: '叫分',
-              trump: '选主',
-              pick: '决定扣底',
-              bury: '埋回底牌',
-              challenge: '挑战拉闸',
-              play: '领出',
-              ready: '准备',
-              over: '结束',
-            }[v.phase]
-          }}</span
+      <div class="felt">
+        <div
+          v-for="{ player: m, i, position, count, bid, cards } in seats"
+          :key="i"
+          :class="['station', position, { turn: i === v.turn }]"
         >
+          <div class="identity">
+            <i class="disc">{{ m?.name.slice(0, 1) }}</i
+            ><b>{{ i === s.self ? '我' : m?.name }}</b>
+            <small
+              >{{ i === v.dealer && v.phase !== 'bid' ? '庄 · ' : ''
+              }}{{ i === s.self ? hand.length : count }}
+              {{
+                m?.auto ? '托管' : m?.bot ? 'AI' : m?.online ? '' : '离线'
+              }}</small
+            >
+          </div>
+          <div
+            class="pile"
+            v-if="cards.length"
+            :style="{ '--cards': cards.length }"
+          >
+            <span
+              v-for="c in cards"
+              :class="{ red: '♥♦'.includes(glyph(c)) || c >= 50 }"
+              >{{ label(c) }}<br />{{ glyph(c) }}</span
+            >
+          </div>
+          <b v-if="bid" class="bid">{{ bid }}</b>
+        </div>
+        <div class="center">
+          <div v-if="active && v.phase === 'bury'" class="slots">
+            <button
+              v-for="k in v.n === 4 ? 4 : 2"
+              :disabled="pick[k - 1] == null"
+              @click="pick.splice(k - 1, 1)"
+            >
+              {{ pick[k - 1] != null ? show([pick[k - 1]]) : '·' }}
+            </button>
+          </div>
+          <span v-else-if="!v.trick.length"
+            >{{ s.players[v.turn]?.name }} ·
+            {{
+              {
+                bid: '叫分',
+                trump: '选主',
+                pick: '决定扣底',
+                bury: '埋回底牌',
+                challenge: '挑战拉闸',
+                play: '领出',
+                ready: '准备',
+                over: '结束',
+              }[v.phase]
+            }}</span
+          >
+        </div>
       </div>
-      <div class="controls" v-if="active">
+      <div class="controls" v-if="active" :class="v.phase">
         <template v-if="v.phase === 'bid'"
           ><button @click="send({ type: 'bid', value: null })">不叫</button
           ><button
@@ -354,9 +432,17 @@ async function invite() {
         <template v-if="v.phase === 'trump'"
           ><button
             v-for="suit in trumps"
-            @click="send({ type: 'trump', suit })"
+            @click="choice = suit"
+            :class="{ primary: choice === suit }"
           >
-            {{ symbol(suit) }}
+            {{ symbol(suit) }}</button
+          ><button
+            :disabled="choice === undefined"
+            @click="
+              choice !== undefined && send({ type: 'trump', suit: choice })
+            "
+          >
+            确认选主
           </button></template
         >
         <template v-if="v.phase === 'pick' || v.phase === 'challenge'"
@@ -378,12 +464,17 @@ async function invite() {
           </button></template
         >
         <template v-if="v.phase === 'play' || v.phase === 'bury'"
-          ><button @click="pair = !pair" :class="{ gold: pair }">选对</button
+          ><button @click="pair = !pair" :class="{ primary: pair }">选对</button
           ><button @click="pick = hand.filter((c) => !pick.includes(c))">
             反选</button
           ><button @click="pick = []">清空</button
           ><button
-            class="gold"
+            class="primary"
+            :disabled="
+              v.phase === 'bury'
+                ? pick.length !== (v.n === 4 ? 4 : 2)
+                : !pick.length
+            "
             @click="
               send({ type: v.phase === 'play' ? 'play' : 'bury', cards: pick })
             "
@@ -403,6 +494,7 @@ async function invite() {
         }}
       </div>
       <div
+        :style="{ '--num': hand.length }"
         class="hand"
         @pointermove="drag"
         @pointerup="start = -1"
@@ -412,6 +504,8 @@ async function invite() {
           v-for="(c, i) in hand"
           :key="c"
           :data-i="i"
+          :aria-pressed="pick.includes(c)"
+          :data-main="group(c, v.trump) === '主'"
           :data-card="c"
           :class="{
             red: ['♥', '♦'].includes(glyph(c)) || c >= 50,
@@ -424,10 +518,11 @@ async function invite() {
               ' * (100% - var(--w)))',
           }"
           @pointerdown.prevent="begin(i)"
-          @keydown.enter="begin(i)"
+          @keydown.enter.prevent="begin(i)"
+          @keydown.space.prevent="begin(i)"
         >
           {{ label(c) }}<em>{{ glyph(c) }}</em
-          ><small v-if="group(c, v.trump) === '主'">主</small>
+          ><span aria-hidden="true">{{ glyph(c) }}</span>
         </button>
       </div>
       <article class="modal" v-if="last">

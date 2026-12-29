@@ -101,7 +101,9 @@ try {
     await button(p, '开始对局').click()
     await button(q, '托管').click()
     await button(p, '160').click()
+    assert.ok(await button(p, '确认选主').isDisabled())
     await button(p, '♠').click()
+    await button(p, '确认选主').click()
     await button(p, '扣底').click()
     await checkHand(p, seats === 4 ? 16 : 12)
     const k = seats === 4 ? 4 : 2
