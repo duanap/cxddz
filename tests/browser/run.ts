@@ -104,6 +104,12 @@ try {
     await button(q, '托管').click()
     await button(p, '160').click()
     assert.ok(await button(p, '确认选主').isDisabled())
+    assert.deepEqual(
+      (await p.locator('.controls.trump button').allTextContents()).map((t) =>
+        t.trim(),
+      ),
+      ['♠', '♥', '♣', '♦', '无主', '确认选主'],
+    )
     await button(p, '♠').click()
     await button(p, '确认选主').click()
     await button(p, '扣底').click()

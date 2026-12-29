@@ -9,7 +9,7 @@ import {
   points,
   type Trump,
 } from '../../packages/cards/index.ts'
-import { arrange, place } from './arrange.ts'
+import { arrange, place, suitOrder } from './arrange.ts'
 import rules from '../../docs/game-rules/大地主.md?raw'
 const chapters = rules
   .split(/^## /m)
@@ -82,7 +82,7 @@ const label = (c: number) =>
   c >= 48 ? (c >= 50 ? '大' : '小') : ['10', 'J', 'Q', 'K', 'A', '2'][rank(c)]
 const show = (ids: readonly number[]) =>
   ids.map((c) => glyph(c) + label(c)).join(' ')
-const trumps: Trump[] = ['S', 'H', 'C', 'D', null]
+const trumps: Trump[] = [...suitOrder, null]
 const symbol = (t: Trump) => (t ? '♠♥♣♦'['SHCD'.indexOf(t)] : '无主')
 const prices = computed(() =>
   Array.from({ length: 11 }, (_, i) => 60 + i * 10).filter(

@@ -1,10 +1,11 @@
 import { group, power, type Trump } from '../../packages/cards/index.ts'
-const order = ['D', 'C', 'S', 'H', '主']
+export const suitOrder = ['S', 'H', 'C', 'D'] as const
+const order = [...suitOrder, '主']
 export function arrange(ids: readonly number[], trump: Trump) {
   return [...ids].sort(
     (a, b) =>
       order.indexOf(group(a, trump)) - order.indexOf(group(b, trump)) ||
-      power(a, trump) - power(b, trump) ||
+      power(b, trump) - power(a, trump) ||
       a - b,
   )
 }
