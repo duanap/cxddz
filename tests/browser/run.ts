@@ -70,6 +70,8 @@ async function checkHand(p: Page, n: number) {
     await p.touchscreen.tap(a.x, a.y)
     assert.equal(await p.locator('.up').count(), 1)
     taps.push(performance.now() - t)
+    if (taps.at(-1)! >= 85)
+      console.log('触控采样', width, height, n, taps.at(-1))
     await button(p, '清空').click()
   }
   console.log('单排通过', n)
@@ -119,6 +121,11 @@ try {
       .locator('[data-card]')
       .first()
       .click({ position: { x: 5, y: 24 } })
+    assert.equal(
+      await p.locator('.identity.dealer[aria-current="step"]').count(),
+      1,
+    )
+    assert.match(await p.locator('.tools').innerText(), /本墩\s*0/)
     await button(p, '出牌 1').click()
     await p.locator('.me .pile').waitFor()
     assert.ok(
@@ -129,6 +136,8 @@ try {
       }),
     )
     await p.setViewportSize({ width: 920, height: 419 })
+    // 等待托管玩家跟完，避开房间版本变化时提交暂停请求。
+    await p.locator('.station.me.turn').waitFor()
     await button(p, '暂停').click()
     await button(p, '继续').waitFor()
     if (seats === 4) {
@@ -155,6 +164,13 @@ try {
     await button(p, '暂停').waitFor()
     await button(p, '托管').click()
     await button(p, '下一局').waitFor({ timeout: 30000 })
+    const scores = await p.locator('.ledger .seat b').allTextContents()
+    assert.equal(scores.length, seats)
+    assert.equal(
+      scores.reduce((sum, v) => sum + Number(v), 0),
+      0,
+    )
+    assert.match(await p.locator('.balance').innerText(), /本局积分/)
     await p.getByText('查看复盘').click()
     await p.locator('.scroll button').first().click()
     await p.getByText(/逐手复盘/).waitFor()

@@ -682,3 +682,198 @@ aside {
     width: 1.55em;
   }
 }
+
+/* 午后原木：牌面、桌边信息与积分册 */
+.home > div {
+  transform: rotate(-2deg);
+}
+.home h1,
+.ledger h2,
+.formTitle {
+  font-family: Georgia, 'Songti SC', serif;
+}
+.formTitle {
+  font-size: 1.25em;
+  letter-spacing: 0.12em;
+}
+.home article {
+  border-top: 4px solid var(--pine);
+}
+.home input {
+  background: #fffdf7;
+  border: var(--ring);
+}
+.home .wide,
+.controls .primary {
+  letter-spacing: 0.05em;
+  box-shadow: inset 0 -3px #132e1e42;
+}
+.waiting .vacant {
+  box-shadow: none;
+  background: #faf3de77;
+  border: 1px dashed #45614f;
+}
+.waiting .ready span {
+  color: #27593a;
+  font-weight: 600;
+}
+.waiting .ready span:before {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  background: #47784b;
+  border-radius: 50%;
+  margin-right: 0.4em;
+}
+.waiting .me {
+  outline: 2px solid var(--pine);
+}
+.tools,
+.identity,
+.ledger,
+.review {
+  font-variant-numeric: tabular-nums;
+}
+.tools > span {
+  white-space: nowrap;
+  color: #485747;
+}
+.tools span b:not(.red) {
+  color: #173c2a;
+}
+.tools .clock {
+  min-width: 3.5em;
+  text-align: center;
+  border-radius: 0.35em;
+  background: #e7e4d0;
+  padding: 0.25em;
+}
+.tools .clock.warn {
+  background: #943e22;
+  color: white;
+}
+.identity small {
+  white-space: nowrap;
+}
+.dealer small strong {
+  background: #a34220;
+  color: white;
+  border-radius: 0.24em;
+  padding: 0 0.22em;
+  margin-right: 0.25em;
+}
+.turn .identity {
+  outline: 2px solid #faf0cc;
+  box-shadow: 0 0 0 3px #3b6348;
+}
+.hand button {
+  background: linear-gradient(110deg, #fffefa, #faf4e5);
+  border-color: #ab9d85;
+  color: #192c25;
+  font-variant-numeric: lining-nums;
+}
+.hand button.red {
+  color: #b42c25;
+}
+.hand button.up {
+  background: #fff0c9;
+}
+.hand button b {
+  letter-spacing: -0.065em;
+}
+.hand em {
+  font-size: 1.07em;
+}
+.hand button.joker b {
+  font: 700 0.9em/1.15 system-ui;
+}
+.hand .joker span {
+  font-size: 0.84em;
+  bottom: 8%;
+}
+.controls button:not(.primary) {
+  border-color: #c3b69c;
+}
+button:active:not(:disabled, [data-card]) {
+  filter: brightness(0.91);
+}
+.ledger .balance {
+  color: #315d41;
+}
+.ledger .seat.mine {
+  background: #e3ebd9;
+}
+.ledger .seat span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ledger .seat b {
+  font-size: 1.1em;
+  color: #215d39;
+}
+.ledger .seat b.loss {
+  color: #973821;
+}
+.review p {
+  margin: 0;
+  padding: 0.65em;
+  border-bottom: var(--ring);
+  line-height: 1.65;
+}
+.review small {
+  display: inline-block;
+  min-width: 2em;
+  color: #69573c;
+}
+.review p:has(b) {
+  background: #ece8d7;
+}
+@media (max-height: 500px) {
+  .formTitle {
+    display: none;
+  }
+  .ledger h2 {
+    font-size: 1.3em;
+  }
+  .ledger .seat {
+    padding: 0.18em 0.4em;
+  }
+  .tools {
+    font-size: clamp(11px, 1.85vw, 13px);
+  }
+  .identity {
+    padding-inline: 0.3em;
+  }
+  .controls:not(.bid) button {
+    min-height: 32px;
+  }
+}
+.ledger .breakdown {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 0.4em;
+  margin: 0.6em 0;
+}
+.tools > span + span {
+  border-left: var(--ring);
+  padding-left: 0.5em;
+}
+/* 连续滑选后直接落到目标位置，避免整排牌同时执行位移动画。 */
+@media (any-pointer: coarse) {
+  .hand button {
+    transition: none;
+    box-shadow: none;
+    background: #fffdf5;
+  }
+  .hand [data-main='true'] {
+    border-bottom: 4px solid var(--clay);
+    box-shadow: none;
+  }
+}
+.hand {
+  isolation: isolate;
+  contain: layout;
+  transform: translateZ(0);
+}
